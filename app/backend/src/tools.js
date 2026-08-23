@@ -9,6 +9,7 @@ import { getSchedules, addSchedule, deleteSchedule, runSchedule } from './automa
 import { runDiagnostics } from './automation.js';
 import { approvalBlockFromDecision, evaluateToolPermission } from './permissions.js';
 import { executeUbuntuCommand, executeUbuntuDiskHealth } from './ubuntu.js';
+import { UBUNTU_TOOL_HANDLERS } from './ubuntuTools.js';
 
 const execFileAsync = promisify(execFile);
 
@@ -267,7 +268,27 @@ export const TOOL_DEFINITIONS = {
   scheduler_run: tool('Run a scheduled job now.', '{ "id": "job id" }', schedulerRunTool),
   scheduler_delete: tool('Delete a scheduled job.', '{ "id": "job id" }', schedulerDeleteTool),
   ubuntu_exec: tool('Run an allowed command on a configured Ubuntu host over SSH.', '{ "host": "ichabodcrane", "command": "command" }', executeUbuntuCommand),
-  ubuntu_disk_health: tool('Collect read-only Ubuntu disk health evidence over SSH.', '{ "host": "ichabodcrane" }', executeUbuntuDiskHealth)
+  ubuntu_disk_health: tool('Collect read-only Ubuntu disk health evidence over SSH.', '{ "host": "ichabodcrane" }', executeUbuntuDiskHealth),
+  ubuntu_list_dir: tool('List a directory on Ubuntu.', '{ "host": "ichabodcrane", "path": "/absolute/path" }', UBUNTU_TOOL_HANDLERS.ubuntu_list_dir),
+  ubuntu_read_file: tool('Read a text file on Ubuntu.', '{ "host": "ichabodcrane", "path": "/absolute/path" }', UBUNTU_TOOL_HANDLERS.ubuntu_read_file),
+  ubuntu_write_file: tool('Write a text file on Ubuntu.', '{ "host": "ichabodcrane", "path": "/absolute/path", "content": "text" }', UBUNTU_TOOL_HANDLERS.ubuntu_write_file),
+  ubuntu_append_file: tool('Append text to a file on Ubuntu.', '{ "host": "ichabodcrane", "path": "/absolute/path", "content": "text" }', UBUNTU_TOOL_HANDLERS.ubuntu_append_file),
+  ubuntu_make_dir: tool('Create a directory on Ubuntu.', '{ "host": "ichabodcrane", "path": "/absolute/path" }', UBUNTU_TOOL_HANDLERS.ubuntu_make_dir),
+  ubuntu_search_files: tool('Search Ubuntu file contents.', '{ "host": "ichabodcrane", "path": "/absolute/path", "query": "term", "maxResults": 50 }', UBUNTU_TOOL_HANDLERS.ubuntu_search_files),
+  ubuntu_copy_file: tool('Copy a file on Ubuntu.', '{ "host": "ichabodcrane", "source": "/path", "destination": "/path" }', UBUNTU_TOOL_HANDLERS.ubuntu_copy_file),
+  ubuntu_move_file: tool('Move a file on Ubuntu.', '{ "host": "ichabodcrane", "source": "/path", "destination": "/path" }', UBUNTU_TOOL_HANDLERS.ubuntu_move_file),
+  ubuntu_delete_file: tool('Delete one Ubuntu file after approval.', '{ "host": "ichabodcrane", "path": "/absolute/path" }', UBUNTU_TOOL_HANDLERS.ubuntu_delete_file),
+  ubuntu_upload_file: tool('Upload a Lenovo file to Ubuntu over SCP.', '{ "host": "ichabodcrane", "localPath": "absolute path", "remotePath": "/absolute/path" }', UBUNTU_TOOL_HANDLERS.ubuntu_upload_file),
+  ubuntu_download_file: tool('Download an Ubuntu file to Lenovo over SCP.', '{ "host": "ichabodcrane", "remotePath": "/absolute/path", "localPath": "absolute path" }', UBUNTU_TOOL_HANDLERS.ubuntu_download_file),
+  ubuntu_launch_app: tool('Launch an application in an active Ubuntu graphical session.', '{ "host": "ichabodcrane", "command": "application command" }', UBUNTU_TOOL_HANDLERS.ubuntu_launch_app),
+  ubuntu_clipboard_write: tool('Write text to the active Ubuntu graphical clipboard.', '{ "host": "ichabodcrane", "text": "text" }', UBUNTU_TOOL_HANDLERS.ubuntu_clipboard_write),
+  ubuntu_screenshot: tool('Capture the active Ubuntu graphical session.', '{ "host": "ichabodcrane", "path": "/optional/output.png" }', UBUNTU_TOOL_HANDLERS.ubuntu_screenshot),
+  ubuntu_system_info: tool('Return Ubuntu system information.', '{ "host": "ichabodcrane" }', UBUNTU_TOOL_HANDLERS.ubuntu_system_info),
+  ubuntu_diagnostics: tool('Run Ubuntu system, storage, memory, network, and service diagnostics.', '{ "host": "ichabodcrane" }', UBUNTU_TOOL_HANDLERS.ubuntu_diagnostics),
+  ubuntu_scheduler_list: tool('List Ubuntu user cron jobs.', '{ "host": "ichabodcrane" }', UBUNTU_TOOL_HANDLERS.ubuntu_scheduler_list),
+  ubuntu_scheduler_create: tool('Create or replace an Ubuntu user cron job.', '{ "host": "ichabodcrane", "name": "name", "schedule": "cron expression", "command": "command" }', UBUNTU_TOOL_HANDLERS.ubuntu_scheduler_create),
+  ubuntu_scheduler_run: tool('Run a named Ubuntu user cron job now.', '{ "host": "ichabodcrane", "name": "name" }', UBUNTU_TOOL_HANDLERS.ubuntu_scheduler_run),
+  ubuntu_scheduler_delete: tool('Delete a named Ubuntu user cron job.', '{ "host": "ichabodcrane", "name": "name" }', UBUNTU_TOOL_HANDLERS.ubuntu_scheduler_delete)
 };
 
 export function describeTools() {

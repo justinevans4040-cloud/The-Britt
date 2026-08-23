@@ -11,7 +11,12 @@ const advertised = [
   'copy_file', 'move_file', 'delete_file', 'run_powershell', 'launch_app', 'open_folder',
   'clipboard_write', 'screenshot', 'system_info', 'diagnostics', 'google_drive_upload',
   'google_drive_list', 'google_drive_search', 'google_drive_download', 'scheduler_list',
-  'scheduler_create', 'scheduler_run', 'scheduler_delete', 'ubuntu_exec', 'ubuntu_disk_health'
+  'scheduler_create', 'scheduler_run', 'scheduler_delete', 'ubuntu_exec', 'ubuntu_disk_health',
+  'ubuntu_list_dir', 'ubuntu_read_file', 'ubuntu_write_file', 'ubuntu_append_file', 'ubuntu_make_dir',
+  'ubuntu_search_files', 'ubuntu_copy_file', 'ubuntu_move_file', 'ubuntu_delete_file',
+  'ubuntu_upload_file', 'ubuntu_download_file', 'ubuntu_launch_app', 'ubuntu_clipboard_write',
+  'ubuntu_screenshot', 'ubuntu_system_info', 'ubuntu_diagnostics', 'ubuntu_scheduler_list',
+  'ubuntu_scheduler_create', 'ubuntu_scheduler_run', 'ubuntu_scheduler_delete'
 ];
 
 test('every claimed tool has an executable and documented registry entry', () => {

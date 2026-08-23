@@ -49,3 +49,19 @@
 - Trusted write proof: `workspace/capability-proof.txt` contains the exact live write result.
 
 VERDICT: READY
+
+## Ubuntu Capability Expansion — 2026-08-23
+
+- Claim: Normal language can select explicit Ubuntu tools rather than relying on a generic shell prompt.
+- Evidence: A live chat request selected and executed `ubuntu_system_info` and `ubuntu_disk_health` on `ichabodcrane` with no approval.
+- Claim: Remote file operations and transfers are real.
+- Evidence: Live SSH write/read with a path containing spaces returned exact content; blocked deletion preserved the file; exact approval deleted it; SCP upload/download returned identical content and remote cleanup succeeded.
+- Claim: Ubuntu scheduling is real.
+- Evidence: A benign user cron job was created, listed, executed with `schedule-proof` output, blocked from deletion without approval, deleted with exact approval, and confirmed absent afterward.
+- Claim: Remote graphical tools are honest.
+- Evidence: Screenshot execution returned a concrete `DISPLAY is not set` failure rather than claiming an image existed.
+- Permission audit: Routine reads, ordinary remote writes, diagnostics, graphical helpers, and existing schedule runs execute immediately. Deletion, transfers, sensitive paths, privilege escalation, and schedule creation/deletion require approval.
+- Registry audit: 46 prompt-advertised tools resolve to executable handlers from the single registry.
+- Automated verification: 21 tests passed, 0 failed before final publication.
+
+VERDICT: READY

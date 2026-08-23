@@ -8,6 +8,7 @@ export const PERMISSION_PROFILES = {
     autoApproveTrustedWrites: true,
     autoApproveReadOnly: true,
     autoApproveShell: true,
+    autoApproveRemoteWrites: true,
     autoApproveDrive: false,
     autoApproveScheduler: false
   },
@@ -17,6 +18,7 @@ export const PERMISSION_PROFILES = {
     autoApproveTrustedWrites: false,
     autoApproveReadOnly: true,
     autoApproveShell: false,
+    autoApproveRemoteWrites: false,
     autoApproveDrive: false,
     autoApproveScheduler: false
   },
@@ -26,6 +28,7 @@ export const PERMISSION_PROFILES = {
     autoApproveTrustedWrites: true,
     autoApproveReadOnly: true,
     autoApproveShell: false,
+    autoApproveRemoteWrites: false,
     autoApproveDrive: false,
     autoApproveScheduler: false
   },
@@ -35,6 +38,7 @@ export const PERMISSION_PROFILES = {
     autoApproveTrustedWrites: true,
     autoApproveReadOnly: true,
     autoApproveShell: false,
+    autoApproveRemoteWrites: true,
     autoApproveDrive: false,
     autoApproveScheduler: true
   }
@@ -113,6 +117,35 @@ function classifyRisk(toolName, args = {}) {
   const lower = name.toLowerCase();
   const target = args.path || args.localPath || args.destination || args.destPath || args.targetPath || '';
   const normalizedTarget = normalizeMaybe(target);
+  const remotePath = String(args.remotePath || args.path || args.source || args.destination || '');
+
+  if (lower.startsWith('ubuntu_') && /(^|\/)\.ssh(\/|$)|(^|\/)\.gnupg(\/|$)|\/etc\/(shadow|sudoers)|credential|token|secret|password|cookie/i.test(remotePath)) {
+    return { level: 'high', category: 'sensitive_path', reason: 'Target is a sensitive Ubuntu system or credential path.' };
+  }
+
+  if (['ubuntu_list_dir', 'ubuntu_read_file', 'ubuntu_search_files', 'ubuntu_system_info', 'ubuntu_diagnostics'].includes(lower)) {
+    return { level: 'low', category: 'read_only', reason: 'Read-only Ubuntu operation.' };
+  }
+
+  if (['ubuntu_write_file', 'ubuntu_append_file', 'ubuntu_make_dir', 'ubuntu_copy_file', 'ubuntu_move_file'].includes(lower)) {
+    return { level: 'medium', category: 'remote_write', reason: 'Ordinary file change on the configured Ubuntu host.' };
+  }
+
+  if (['ubuntu_launch_app', 'ubuntu_clipboard_write', 'ubuntu_screenshot'].includes(lower)) {
+    return { level: 'low', category: 'desktop', reason: 'Ubuntu graphical-session helper.' };
+  }
+
+  if (['ubuntu_upload_file', 'ubuntu_download_file'].includes(lower)) {
+    return { level: 'medium', category: 'transfer', reason: 'File transfer between Lenovo and Ubuntu.' };
+  }
+
+  if (lower === 'ubuntu_scheduler_list' || lower === 'ubuntu_scheduler_run') {
+    return { level: 'low', category: 'read_only', reason: 'List or run an already approved Ubuntu schedule.' };
+  }
+
+  if (lower === 'ubuntu_scheduler_create' || lower === 'ubuntu_scheduler_delete') {
+    return { level: 'medium', category: 'scheduler', reason: 'Ubuntu scheduled automation can run later without another chat prompt.' };
+  }
 
   if (normalizedTarget && isSensitivePath(normalizedTarget)) {
     return { level: 'high', category: 'sensitive_path', reason: 'Target path is a sensitive system or credential location.' };
@@ -178,6 +211,10 @@ export function evaluateToolPermission(toolName, args = {}, options = {}) {
 
   if (risk.category === 'shell' && profileRules.autoApproveShell) {
     return { allowed: true, requiresApproval: false, reason: 'Owner Operator permits routine shell execution.', risk, profile: config.profile };
+  }
+
+  if (risk.category === 'remote_write' && profileRules.autoApproveRemoteWrites) {
+    return { allowed: true, requiresApproval: false, reason: 'Owner Operator permits ordinary Ubuntu file changes.', risk, profile: config.profile };
   }
 
   if (risk.category === 'desktop' && risk.level === 'low') {

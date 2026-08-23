@@ -12,6 +12,10 @@ The Britt is a Windows-first local execution assistant backed by Ollama. It prov
 
 The backend listens on `http://127.0.0.1:8788`.
 
+## Ubuntu over SSH
+
+Normal-language requests can invoke explicit SSH-backed tools for remote file listing, reading, writing, appending, searching, copying, moving, deletion, directory creation, system diagnostics, disk health, Lenovo-to-Ubuntu transfers, Ubuntu-to-Lenovo transfers, graphical application launch, clipboard access, screenshots, and user cron scheduling. Graphical tools report a clear failure when the SSH session has no active display.
+
 ## Test
 
 ```powershell
