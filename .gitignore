@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+
+# Runtime state and private operator data
+data/
+logs/
+google/
+workspace/
+
+# Environment and credentials
+.env
+.env.*
+*.pem
+*.key
+credentials.json
+token.json
+ssh_known_hosts
+
+# Editor and operating-system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Process and diagnostic artifacts
+*.pid
+*.log
+*.tmp
+

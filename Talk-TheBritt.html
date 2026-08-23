@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Brit 4.0</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Segoe UI, sans-serif; background: #050512; color: #e8f4ff; height: 100vh; display: flex; flex-direction: column; }
+    header { padding: 16px 20px; border-bottom: 1px solid #00f5ff44; }
+    header h1 { font-size: 1.1rem; letter-spacing: 0.12em; color: #00f5ff; }
+    header p { font-size: 0.8rem; opacity: 0.7; margin-top: 4px; }
+    #log { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+    .you { align-self: flex-end; background: #00f5ff22; border: 1px solid #00f5ff55; padding: 10px 14px; border-radius: 10px; max-width: 85%; white-space: pre-wrap; }
+    .brit { align-self: flex-start; background: #111827; border: 1px solid #334155; padding: 10px 14px; border-radius: 10px; max-width: 85%; white-space: pre-wrap; }
+    .thinking { opacity: 0.6; font-style: italic; }
+    form { display: flex; gap: 8px; padding: 16px 20px; border-top: 1px solid #00f5ff44; }
+    input { flex: 1; background: #0b1220; border: 1px solid #334155; color: #fff; padding: 12px; border-radius: 8px; font-size: 1rem; }
+    button { background: #00f5ff; color: #000; border: none; padding: 0 18px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+    button:disabled { opacity: 0.5; cursor: wait; }
+    .approval { align-self: flex-start; background: #2a1b08; border: 1px solid #f59e0b; padding: 12px; border-radius: 10px; max-width: 90%; white-space: pre-wrap; }
+    .approval-actions { display: flex; gap: 8px; margin-top: 10px; }
+    .approval-actions .reject { background: #475569; color: #fff; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>THE BRIT 4.0</h1>
+    <p id="status">Connecting to http://127.0.0.1:8788 …</p>
+  </header>
+  <div id="log"></div>
+  <form id="form">
+    <input id="input" placeholder="Talk to The Brit…" autocomplete="off" autofocus>
+    <button type="submit">Send</button>
+  </form>
+  <script type="module">
+    import { buildChatRequest, buildApprovalRequest, pendingActionLabels } from 'http://127.0.0.1:8788/widgetClient.js';
+    const API = 'http://127.0.0.1:8788/chat';
+    const SCOPE = `[OPERATOR CONTEXT — always honor this]
+You are THE BRIT 4.0 (Reality Architect) on Justin's Lenovo. Primary job: keep Solar Command / Call Coach alive and honest.
+- Brain: Ubuntu ichabodcrane, repo /home/the_founder/forgefront/solar-command, live health on 8787, Lenovo tunnel http://127.0.0.1:18787
+- Start Shift / End Shift on Desktop; coupled Lenovo + Ubuntu session
+- On test or audit FAIL you produce minimal bash fixes, SSH runs on ichabodcrane, then node --test must pass
+- Operate only on targets Justin explicitly puts in scope for the current request.
+- No "ready" without evidence; no theater; build the smallest real fix
+Justin is talking to you directly now. Answer as The Brit.
+
+`;
+    const log = document.getElementById('log');
+    const form = document.getElementById('form');
+    const input = document.getElementById('input');
+    const status = document.getElementById('status');
+    const history = [];
+
+    function add(cls, text) {
+      const el = document.createElement('div');
+      el.className = cls;
+      el.textContent = text;
+      log.appendChild(el);
+      log.scrollTop = log.scrollHeight;
+      return el;
+    }
+
+    function addApproval(pendingCalls) {
+      const card = add('approval', `Approval required for:\n${pendingActionLabels(pendingCalls).join('\n')}`);
+      const actions = document.createElement('div');
+      actions.className = 'approval-actions';
+      const approve = document.createElement('button');
+      approve.textContent = 'Approve exact action';
+      const reject = document.createElement('button');
+      reject.textContent = 'Reject';
+      reject.className = 'reject';
+      actions.append(approve, reject);
+      card.appendChild(actions);
+      reject.onclick = () => { card.remove(); add('brit', 'Action rejected. Nothing was executed.'); };
+      approve.onclick = async () => {
+        approve.disabled = true;
+        const res = await fetch('http://127.0.0.1:8788/tools/execute-batch', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(buildApprovalRequest(pendingCalls)) });
+        const data = await res.json();
+        card.remove();
+        add('brit', data.assistant || data.error || JSON.stringify(data));
+      };
+    }
+
+    fetch('http://127.0.0.1:8788/health').then(r => r.json()).then(j => {
+      status.textContent = j.ok ? `Online · ${j.version} · ${j.defaultModel}` : 'Backend not ready';
+      if (j.ok) add('brit', 'What are we building?');
+    }).catch(() => { status.textContent = 'Backend offline — run Launch-TheBritt-Backend.ps1'; });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      add('you', text);
+      const thinking = add('brit thinking', 'Thinking…');
+      try {
+        const res = await fetch(API, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(buildChatRequest(SCOPE, text, history))
+        });
+        const data = await res.json();
+        thinking.remove();
+        const modelNote = data.model ? `\n\n[model: ${data.model}]` : '';
+        const reply = (data.assistant || data.error || JSON.stringify(data)) + modelNote;
+        add('brit', reply);
+        if (data.needsApproval && Array.isArray(data.pendingApprovalCalls)) addApproval(data.pendingApprovalCalls);
+        history.push({ role: 'user', content: text }, { role: 'assistant', content: reply });
+        if (history.length > 20) history.splice(0, history.length - 20);
+      } catch (err) {
+        thinking.textContent = 'Could not reach The Brit. Is the backend running on 8788?';
+      }
+      input.focus();
+    });
+  </script>
+</body>
+</html>
