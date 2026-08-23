@@ -20,6 +20,7 @@ app.use(cors({ origin: true }));
 app.use(express.json({ limit: '50mb' }));
 app.use(morgan('dev'));
 app.get('/widgetClient.js', (req, res) => res.sendFile(path.join(path.dirname(new URL(import.meta.url).pathname.replace(/^\/(?:[A-Za-z]:)/, value => value.slice(1))), 'widgetClient.js')));
+app.get('/voiceClient.js', (req, res) => res.sendFile(path.join(path.dirname(new URL(import.meta.url).pathname.replace(/^\/(?:[A-Za-z]:)/, value => value.slice(1))), 'voiceClient.js')));
 
 let killSwitch = false;
 
